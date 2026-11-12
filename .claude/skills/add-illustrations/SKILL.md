@@ -17,6 +17,12 @@ The designer keeps the pictures in Figma file `oNxq6P6BXhjgCKiZENgWb3`, section 
 2. `download_assets` returns at most 20 source images per node and doesn't say which is which. So with `use_figma`, make temporary frames named `TMP export N`, each holding clones of at most 20 of the image rectangles, placed to the right of everything on the page. Return their ids.
 3. Call `download_assets` on each temporary frame and `curl` every `rawImages` URL into one new empty folder. The URLs are short-lived; don't print or save them anywhere else.
 4. Delete the temporary frames with `use_figma` (only nodes named `TMP export …`).
+   **Sprite sheets.** If several layers share one `imageHash` and their fill is `scaleMode: "CROP"`, each picture is a window onto one big sheet. Then:
+   - download the sheet once
+   - turn each layer's `imageTransform` `[[a,0,tx],[0,d,ty]]` into pixels on the sheet: x = tx × sheet width, y = ty × sheet height, w = a × sheet width, h = d × sheet height
+   - crop with `swift generator/tools/crop_sheet.swift <sheet.png> <out folder>`, giving it one line per picture: `file<TAB>x<TAB>y<TAB>w<TAB>h`
+   - import the folder by name, as in "From PNGs exported by hand"
+
 5. Save the `[[layer name, imageHash], …]` list as `map.json` and run:
    ```bash
    python3 generator/tools/add_illustrations.py --dir <download folder> --map map.json

@@ -8,6 +8,7 @@ Two complete examples, with made-up people: [examples/four-people](../examples/f
 
 ## How we write
 
+- **Allergies and no-gos are always confirmed.** Before drafting, ask the teammate about each person's allergies and intolerances, the no-gos, and anything else important the notes don't answer.
 - **Only what we know.** Every line must come from the visit or the household. If the notes are unclear, leave it out. A profile with one fewer line is fine; a wrong line is not.
 - **About the household, in their words.** Rules are the household's preferences ("Ask before throwing anything out"), not things M does.
 - **Never who orders or who decides the menu.** Leave that out entirely.
@@ -24,7 +25,7 @@ Everything not shown here is filled in automatically: the title ("Asha & Bilal")
 {
   "visit": "2026-11-04",
   "people": [
-    {"name": "Asha", "diet": "veg", "likes": "Filter coffee"},
+    {"name": "Asha", "diet": "veg", "allergies": "No allergies", "likes": "Filter coffee"},
     {"name": "Bilal", "diet": "nonveg", "allergies": "Peanut allergy"}
   ],
   "hero": {"about": {"big": "One sentence about the household", "small": "An optional second, smaller line"}},
@@ -33,7 +34,8 @@ Everything not shown here is filled in automatically: the title ("Asha & Bilal")
   "platforms": ["Swiggy Instamart", "Licious"],
   "meals": {
     "sub": "One line about how they eat",
-    "items": [{"name": "Breakfast", "tag": "At home", "what": "Dosa or idli with chutney"}]
+    "items": [{"name": "Breakfast", "tag": "At home", "what": "Dosa or idli with chutney"}],
+    "nogo": [["Raw onion", "Cooked into a gravy is fine"]]
   },
   "love": {"sub": "One line about what they love", "often": ["Masala dosa"], "later": ["Pongal"]},
   "spice": {"level": 2},
@@ -62,10 +64,10 @@ The page runs top to bottom in this order.
 |---|---|---|
 | `name` | First name | Required |
 | `diet` | `nonveg`, `veg` or `egg` (eggetarian) | Required |
-| `allergies` | What it is, e.g. "Peanut allergy", or "No allergies" | Only if the visit covered it. Left out, the card says nothing about allergies. Only real allergies; dislikes go in no-gos. An intolerance ("lactose intolerant") counts if they said so |
+| `allergies` | What it is, e.g. "Peanut allergy", or "No allergies" | Confirmed with the teammate for every person. Until then, leave it out: the card says nothing about allergies and the build lists it under "Confirm with the teammate before sending". Only real allergies; dislikes go in no-gos. An intolerance ("lactose intolerant") counts if they said so |
 | `likes` | One short thing they like | Optional. Shown on their card |
 | `avatar` | 1 to 24 | Optional; picked automatically. The faces are in `library/avatars` |
-| `noticed` | Small personal things for "The little thing we noticed" | Optional list of `{"icon", "label", "value"}`, e.g. `{"icon": "weather_sunny", "label": "Mornings", "value": "Carrot or beetroot juice"}`. A person with none gets no card |
+| `noticed` | Small personal things for "The little thing we noticed" | Optional list of `{"icon", "label", "value"}`, e.g. `{"icon": "weather_sunny", "label": "Mornings", "value": "Carrot or beetroot juice"}`. `icon` is optional and must mean exactly what the line is about ([allowed icons](pictures-and-icons.md)). A person with none gets no card |
 | `id` | Short name used by `meals.items[].each` | Made from the name (`"asha"`) |
 
 With an odd number of people, the last card goes full width.
@@ -96,7 +98,7 @@ Apps with a logo: Blinkit, Zepto, Swiggy Instamart, Swiggy, Flipkart Minutes, Am
 | Field | What it is | Notes |
 |---|---|---|
 | `love.sub` | One line, e.g. "No one cuisine every day. These three come back" | |
-| `love.often` | Dishes they have often | Shown as lilac chips. Keep each under 30 characters |
+| `love.often` | Dishes they have often | Shown as purple chips. Keep each under 30 characters |
 | `love.later` | Dishes now and then | |
 
 The cuisine tiles above the dishes come from `cuisines`.
@@ -151,12 +153,8 @@ Leave out `kitchen` entirely if nothing was said about it.
 | `rules.facts` | Tiles: `topic` says what it's about, `value` is the big fact, `sub` explains it | `{"topic": "Vegetables", "icon": "calendar_ltr", "value": "3 days", "sub": "The longest they are kept"}`. Keep `value` to about 10 characters. With an odd number, the last tile goes full width |
 | `rules.must` / `rules.nogo` | Must-haves and no-gos for the kitchen | |
 
-## Icons
+## Pictures and icons
 
-Use any of these names in `icon` fields (they are Fluent UI icons, in `generator/fluent`):
+A picture or icon appears only when it shows what its line names; otherwise there is none. The rules and the list of allowed icons are in [pictures-and-icons.md](pictures-and-icons.md).
 
-airplane, arrow_right, arrow_shuffle, arrow_sync, backpack, bed, bowl_chopsticks, bowl_salad, box, briefcase, building_shop, calendar_clock, calendar_ltr, cart, chat, checkmark, clock, clock_alarm, cookies, dishwasher, dismiss, drink_coffee, drink_to_go, drop, fire, food, food_apple, food_cake, food_carrot, food_chicken_leg, food_egg, food_fish, food_grains, food_pizza, food_toast, guest, heart, home, key, leaf_one, leaf_three, leaf_two, note, oven, people, person, prohibited, receipt, sleep, sparkle, spatula_spoon, star, stove, temperature, timer, vehicle_truck_profile, warning, weather_moon, weather_sunny
-
-## Pictures
-
-Food pictures are found automatically from the words you write, using the index in [library/ingredients.md](../library/ingredients.md), which lists every name each picture answers to (okra, bhindi, lady finger, vendakkai). If something has no picture yet, the profile shows a plain icon and the build tells you which picture to ask the designer for.
+Food pictures are found automatically from the words you write, using the index in [library/ingredients.md](../library/ingredients.md). The index lists every name each picture answers to (okra, bhindi, lady finger, vendakkai). If something has no picture yet, the profile leaves the space empty and the build tells you which picture to ask the designer for.

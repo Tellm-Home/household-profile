@@ -41,12 +41,13 @@ Standard text, such as section titles, the headline and the closing, lives in `D
 - To add a new ingredient or alias, edit `ROWS` in `tools/make_ingredients.py` and run it.
 - The generator picks up any new `library/illustrations/<file>.png` with no code change.
 
-## Colours (Figma 199:463)
+## Colours
 
-- Icon boxes: `#C599EC`
-- "Often" chips: `#BE95E2`
-- The "Often" count and the M mark: `#A96ADD`
-- Note pills: a blue-lilac gradient with `#3A4FC0` text
+`#A96ADD` is the only accent. It's the background of the icon boxes, the "Often" chips and the pills (white on top), and the colour of the "Often" count and the M mark. It replaced the Figma lilacs.
+
+## Pictures and icons
+
+`icons.py` holds the rules: a picture or icon only when it shows what its line names, never a generic stand-in. [docs/pictures-and-icons.md](../docs/pictures-and-icons.md) explains them for people.
 
 All icons are Fluent UI System Icons (`fluent/`, MIT). Any filename in that folder can be used in an `icon` field.
 

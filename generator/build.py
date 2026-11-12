@@ -5,7 +5,7 @@
 # copies only what the page uses into <out>/assets, and writes <out>/household-<slug>.html.
 # Design source: Figma oNxq6P6BXhjgCKiZENgWb3, frame 199:463 (the final flow).
 import csv, html, json, math, os, re, shutil, struct, sys
-import check
+import check, icons
 
 GEN = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(GEN)
@@ -18,7 +18,7 @@ data = check.load(SRC)   # fills in the standard text and avatars, stops on mist
 SLUG = data["slug"]
 # a household.json inside its own folder builds into that folder; anything else into profiles/<slug>
 OUT = sys.argv[2] if len(sys.argv) > 2 else (os.path.dirname(SRC) if os.path.basename(SRC) == "household.json" else os.path.join(ROOT, "profiles", SLUG))
-REPORT = {"missing_art": [], "stand_ins": [], "text_logos": [], "auto_art": []}
+REPORT = {"missing_art": [], "stand_ins": [], "text_logos": [], "auto_art": [], "off_topic_art": []}
 COPY = {}  # dest rel path -> source abs path
 
 def e(s): return html.escape(str(s), quote=False)
@@ -54,11 +54,8 @@ with open(os.path.join(LIB, "ingredients.csv")) as f:
     for r in csv.DictReader(f):
         for a in r["aliases"].split("|") + [r["name"].lower()]:
             if a.strip(): INDEX.append((a.strip().lower(), r["file"], r["stand_in"], r["name"]))
-# dishes are not ingredients: they borrow the picture of what they are made from
-DISH = [("salad", ["tomato-fresh", "spinach"]), ("sabzi", ["spinach"]), ("vegetables", ["tomato-fresh", "spinach"]), ("veggies", ["tomato-fresh", "spinach"]),
-        ("roti", ["flour"]), ("chapati", ["flour"]), ("phulka", ["flour"]), ("paratha", ["flour"]), ("upma", ["semolina"]),
-        ("biryani", ["rice"]), ("pulao", ["rice"]), ("khichdi", ["rice"]), ("fried rice", ["rice"]), ("fruit", ["banana"]), ("juice", ["orange"])]
-PATS = sorted([(a, [f], s, nm) for a, f, s, nm in INDEX] + [(d, fs, "", d) for d, fs in DISH], key=lambda x: -len(x[0]))
+# dishes show an ingredient picture only where that ingredient is what you see (icons.DISH_PICTURE)
+PATS = sorted([(a, [f], s, nm) for a, f, s, nm in INDEX] + [(d, fs, "", d) for d, fs in icons.DISH_PICTURE], key=lambda x: -len(x[0]))
 def resolve(file, stand, name):
     if file in HAVE: return file
     if stand and stand in HAVE:
@@ -134,32 +131,19 @@ def pair(must, nogo, extra="", nt=None):
     st = f' style="--nt:{nt}"' if nt else ""
     return f'<div class="rcs rv"{st}>' + (rc("y", must) if must else "") + (rc("n", nogo, extra) if nogo else "") + "</div>"
 def dots(n): return '<span class="dots" aria-hidden="true">' + "".join(f'<i class="{"on" if k < n else ""}"></i>' for k in range(4)) + "</span>"
-CHIP_ICON = [(r"\begg", "food_egg"), (r"carrot", "food_carrot"), (r"chicken|mutton|meat|keema|lamb|pork|beef", "food_chicken_leg"),
-             (r"fish|prawn|seer|mackerel|sardine|crab|pomfret|shrimp", "food_fish"), (r"salad|greens|sabzi|veg", "bowl_salad"),
-             (r"rice|poha|biryani|pulao|khichdi|upma", "food_grains"), (r"noodle|pasta|maggi|ramen|hakka", "bowl_chopsticks"),
-             (r"roti|paratha|bread|toast|sandwich|dosa|chapati", "food_toast"), (r"pizza", "food_pizza"), (r"cake|sweet|dessert|kheer|halwa", "food_cake"),
-             (r"coffee|tea|chai", "drink_coffee"), (r"fruit|apple|banana", "food_apple")]
-def chip_icon(name):
-    t = name.lower()
-    hits = [(re.search(p, t).start(), i) for p, i in CHIP_ICON if re.search(p, t)]
-    return min(hits)[1] if hits else "food"
-CUISINE_ICON = [(r"kerala|south|tamil|andhra|udupi|karnataka|chettinad|coastal|goan", "leaf_one"),
-                (r"chinese|thai|japanese|korean|asian|tibetan|burmese|momo", "bowl_chopsticks"),
-                (r"italian|pizza", "food_pizza"), (r"bengali|fish", "food_fish"), (r"continental|western|american|mediterranean|mexican", "food"),
-                (r"north|punjabi|mughlai|rajasthani|gujarati|maharashtrian|kashmiri|bihari", "food_toast"), (r"street|chaat", "food_grains")]
+def chip(x, cls="", ic=False):
+    """A dish or cuisine chip. It gets an icon only if one shows that dish (icons.DISH_ICON)."""
+    ic = icons.first(icons.DISH_ICON, x) if ic is False else ic
+    return f'<span class="chip{cls}{"" if ic else " ni"}">{fi(ic, 16) if ic else ""}{e(x)}</span>'
 def cuisine_icon(c):
-    if c.get("icon"): return c["icon"]
-    for p, i in CUISINE_ICON:
-        if re.search(p, c["name"].lower()): return i
-    return "food"
+    return c.get("icon") or icons.first(icons.CUISINE_ICON, c["name"])
 
 # ---------- CSS ----------
 CSS = r'''
 :root{
   --base:#ECE9E4;--ink:#1C1A17;--ink2:#46423C;--mut:#5C5851;
   --w:#FFFFFF;--w2:rgba(255,255,255,.9);--w3:rgba(255,255,255,.78);
-  --acc:#A96ADD;--acc-ink:#6E33A6;--acc-fill:#BE95E2;
-  --lilac:#C599EC;--lilac-chip:#BE95E2;   /* Figma 199:463: icon boxes, "Often" chips */
+  --acc:#A96ADD;--acc-ink:#6E33A6;   /* icon boxes, pills and "Often" chips */
   --gl-l:rgba(245,246,242,.88);--gl-d:rgba(30,25,19,.52);
   --hair-l:rgba(28,26,23,.08);--hair-d:rgba(255,255,255,.14);
   --nonveg:#8D3B1F;--veg:#1F6A25;--egg:#8A5A0A;
@@ -198,7 +182,7 @@ h2{font-size:28px;line-height:32px;font-weight:600;letter-spacing:-.02em;margin:
 
 /* small parts */
 .ib{width:36px;height:36px;border-radius:var(--r-ic);background:rgba(255,255,255,.66);display:grid;place-items:center;color:var(--ink2);flex:none}
-.pill{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--acc-fill);color:#fff}
+.pill{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--acc);color:#fff}
 .pill.n{background:rgba(28,26,23,.06);color:var(--ink2);font-weight:500}
 .pill.al{background:rgba(180,35,24,.1);color:#A3201A;font-weight:600}
 .diet{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--nonveg)}
@@ -283,13 +267,15 @@ h2{font-size:28px;line-height:32px;font-weight:600;letter-spacing:-.02em;margin:
 .kr .kt:last-child:nth-child(odd){grid-column:1/-1}
 .kt{display:flex;flex-direction:column;gap:6px;min-height:148px;padding:16px;border-radius:20px;background:rgba(255,255,255,.9)}
 .kt .top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
-.kt .ib2{width:32px;height:32px;border-radius:8px;background:var(--lilac);display:grid;place-items:center;color:#fff;flex:none}
+.kt .ib2{width:32px;height:32px;border-radius:8px;background:var(--acc);display:grid;place-items:center;color:#fff;flex:none}
 .kt .tp{font-size:13px;line-height:18px;font-weight:600;color:var(--mut)}
 .kt b{font-size:28px;line-height:32px;font-weight:600;letter-spacing:-.84px;color:var(--ink)}
 .kt p{margin:0;font-size:13px;line-height:18px;color:#56514A}
 
 /* meals */
 .meal{display:grid;grid-template-columns:72px 1fr;gap:16px;align-items:start}
+.meal.nt{grid-template-columns:1fr}
+.tile .i{color:var(--ink2)}
 .tile{width:72px;height:72px;border-radius:var(--r-in);background:rgba(255,255,255,.66);display:flex;align-items:center;justify-content:center}
 .tile img{width:50px;height:50px;object-fit:contain}
 .tile img + img{margin-left:-16px}
@@ -300,6 +286,7 @@ h2{font-size:28px;line-height:32px;font-weight:600;letter-spacing:-.02em;margin:
 .each{display:flex;flex-direction:column;gap:6px;margin-top:12px}
 .each span{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
 .info{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start}
+.info.ni{grid-template-columns:1fr}
 .info .v{font-weight:500;margin-top:2px}
 .info + .info{margin-top:16px}
 
@@ -318,8 +305,9 @@ h2{font-size:28px;line-height:32px;font-weight:600;letter-spacing:-.02em;margin:
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 12px;border-radius:18px;font-size:14px;font-weight:500;white-space:nowrap;background:rgba(255,255,255,.72);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(28,26,23,.06)}
 .chip .i{color:var(--mut)}
-.chip.o{background:var(--lilac-chip);color:#fff;box-shadow:none;font-weight:600}
+.chip.o{background:var(--acc);color:#fff;box-shadow:none;font-weight:600}
 .chip.o .i{color:#fff}
+.chip.ni{padding:0 14px}
 
 /* spice and proteins */
 .spice{padding:32px 20px 28px}
@@ -330,7 +318,6 @@ h2{font-size:28px;line-height:32px;font-weight:600;letter-spacing:-.02em;margin:
 .gauge .ch img + img{margin-left:-7px}
 .gauge .ch .off{opacity:.38;filter:saturate(.45)}
 .lvl{display:flex;justify-content:center;align-items:baseline;gap:32px;margin-top:12px}
-.lvl span{font-size:15px;color:var(--mut)}
 .lvl b{font-size:30px;line-height:36px;font-weight:600;letter-spacing:-.03em;color:var(--ink)}
 .prot{padding:24px 16px 4px}
 .prot .ttl{padding:0 0 16px}
@@ -355,7 +342,7 @@ h2{font-size:28px;line-height:32px;font-weight:600;letter-spacing:-.02em;margin:
 .shelf{display:flex;flex-direction:column;gap:12px;padding:16px 0 14px}
 .shelf + .shelf{border-top:1px solid #fff}
 .lr{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.fp{border-radius:999px;padding:3px 8px;background:linear-gradient(135deg,#EBF0FF,#F2ECFF);box-shadow:inset 0 0 0 1px #D3DBFA;font-size:12px;line-height:16px;font-weight:500;color:#3A4FC0;white-space:nowrap}
+.fp{border-radius:999px;padding:3px 8px;background:var(--acc);font-size:12px;line-height:16px;font-weight:600;color:#fff;white-space:nowrap}
 .it{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px}
 .pp{display:flex;align-items:flex-end;gap:4px}
 .pp img{height:46px;width:auto;max-width:56px;object-fit:contain}
@@ -365,7 +352,7 @@ h2{font-size:28px;line-height:32px;font-weight:600;letter-spacing:-.02em;margin:
 .ap2.c{gap:8px}.ap2.c .apt{width:70px;height:46px;border-radius:9px}.ap2.c img.sq{width:32px;height:32px;border-radius:7px}.ap2.c img.mk{max-width:56px;max-height:26px}.ap2.c img.mq{max-width:34px;max-height:32px}
 .fas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
 .fa{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px 16px 16px;border-radius:20px;background:linear-gradient(180deg,#fff 12%,rgba(169,106,221,.25));-webkit-backdrop-filter:blur(25px);backdrop-filter:blur(25px)}
-.fa .ib2{width:32px;height:32px;border-radius:8px;background:var(--lilac);display:grid;place-items:center;color:#fff}
+.fa .ib2{width:32px;height:32px;border-radius:8px;background:var(--acc);display:grid;place-items:center;color:#fff}
 .fa b{font-size:17px;line-height:22px;font-weight:600}
 .fa .d{margin:-4px 0 0;font-size:12px;line-height:16px;color:var(--mut)}
 .fa .its{display:flex;flex-wrap:wrap;gap:6px;padding-top:4px}
@@ -422,7 +409,7 @@ def per(p, wide=False):
             + (f'<div class="hr"></div>{likes}' if likes else "") + "</div>")
 n = len(people)
 cards = "".join(per(p, wide=(n == 1 or (n % 2 == 1 and i == n - 1))) for i, p in enumerate(people))
-cuis = "".join(f'<span class="chip d">{fi(cuisine_icon(c), 16)}{e(c["name"])}</span>' for c in data["cuisines"])
+cuis = "".join(chip(c["name"], " d", cuisine_icon(c)) for c in data["cuisines"])
 pl = data.get("platforms", [])
 cols = min(5, max(2, len(pl)))
 plat = "".join(f"<span>{logo(x)}</span>" for x in pl)
@@ -434,25 +421,35 @@ S.append(f'''<section class="sc dk" aria-labelledby="home-h">{bg("beige-teal", "
 </section>''')
 
 # 3 meals — any number of meals; the picture is chosen from what is eaten
-def tile(arts):
-    return f'<div class="tile{" two" if len(arts) > 1 else ""}">{"".join(ill(a) for a in arts)}</div>'
+def tile(arts, icon=None):
+    if icon: return f'<div class="tile">{fi(icon, 28)}</div>'
+    return f'<div class="tile{" two" if len(arts) > 1 else ""}">{"".join(ill(a) for a in arts)}</div>' if arts else ""
+def pick(where, text, context, explicit, n):
+    """Pictures of the food the text names; else an icon for what the card is about; else nothing."""
+    named = art_for(text, max(n, 4))
+    if explicit:
+        for a in explicit:
+            if a not in named: REPORT["off_topic_art"].append(f"{where}: {a} isn't a food this card names")
+        return explicit, None
+    arts = named[:n]
+    icon = None if arts else icons.first(icons.MEAL_CONTEXT_ICON, context)
+    REPORT["auto_art"].append(f'{where}: {", ".join(arts) or (icon and "icon " + icon) or "none"}')
+    return arts, icon
 def meal(m):
-    arts = m.get("art") or art_for(m["what"] + " " + m.get("sub", ""), 2 if "salad" in m["what"].lower() else 1)
-    if not m.get("art"): REPORT["auto_art"].append(f'{m["name"]}: {", ".join(arts) or "none"}')
-    if not arts: arts = ["spice-box"]
+    text = m["what"] + " " + m.get("sub", "")
+    arts, icon = pick(m["name"], text, " ".join([m["name"], m.get("tag", ""), text]), m.get("art"), 2 if "salad" in m["what"].lower() else 1)
     each = ""
     rows = [x for x in m.get("each", []) if x["person"] in PEOPLE]
     REPORT.setdefault("unknown_people", []).extend(x["person"] for x in m.get("each", []) if x["person"] not in PEOPLE)
     if rows:
         each = '<div class="each">' + "".join(f'<span>{ava(PEOPLE[x["person"]], 24)}{e(x["text"])}</span>' for x in rows) + "</div>"
     tag = f'<span class="pill n">{e(m["tag"])}</span>' if m.get("tag") else ""
-    return (f'<div class="gl l meal rv">{tile(arts)}<div><div class="top"><span class="t17">{e(m["name"])}</span>{tag}</div>'
+    return (f'<div class="gl l meal rv{"" if arts or icon else " nt"}">{tile(arts, icon)}<div><div class="top"><span class="t17">{e(m["name"])}</span>{tag}</div>'
             f'<div class="what">{e(m["what"])}</div>{f"<div class=s13>{e(m[chr(115)+chr(117)+chr(98)])}</div>" if m.get("sub") else ""}{each}</div></div>')
 def note(m):
-    arts = m.get("art") or art_for(m["what"] + " " + m.get("sub", ""), 1)
-    if not m.get("art"): REPORT["auto_art"].append(f'{m["label"]}: {", ".join(arts) or "none"}')
-    arts = arts or ["spice-box"]
-    return (f'<div class="gl l meal rv">{tile(arts)}<div><p class="lab">{e(m["label"])}</p><div class="what" style="margin-top:2px">{e(m["what"])}</div>'
+    text = m["label"] + " " + m["what"] + " " + m.get("sub", "")
+    arts, icon = pick(m["label"], text, text, m.get("art"), 1)
+    return (f'<div class="gl l meal rv{"" if arts or icon else " nt"}">{tile(arts, icon)}<div><p class="lab">{e(m["label"])}</p><div class="what" style="margin-top:2px">{e(m["what"])}</div>'
             f'{f"<div class=s13>{e(m[chr(115)+chr(117)+chr(98)])}</div>" if m.get("sub") else ""}</div></div>')
 MD = data["meals"]
 S.append(f'''<section class="sc dk" aria-labelledby="meals-h">{bg("green-teal", "linear-gradient(rgba(36,28,20,.5),rgba(36,28,20,.4) 260px,rgba(36,28,20,0) 560px),linear-gradient(rgba(250,248,244,.16),rgba(250,248,244,.16))")}{head(MD["title"], MD.get("sub"), "meals-h")}<div class="stack">
@@ -461,15 +458,17 @@ S.append(f'''<section class="sc dk" aria-labelledby="meals-h">{bg("green-teal", 
 </div></section>''')
 
 # 4 food you love — 1 to 6 cuisines; odd counts lead with one wide tile
-def kc(c): return f'<div class="kt"><span class="ib2">{fi(cuisine_icon(c), 18)}</span><b>{e(c["name"])}</b>{f"<p>{e(c[chr(110)+chr(111)+chr(116)+chr(101)])}</p>" if c.get("note") else ""}</div>'
+CU_ICONS = [cuisine_icon(c) for c in data["cuisines"]]
+CU_ICONS = CU_ICONS if all(CU_ICONS) else [None] * len(CU_ICONS)
+def kc(c, ic): return f'<div class="kt">{f"<span class=ib2>{fi(ic, 18)}</span>" if ic else ""}<b>{e(c["name"])}</b>{f"<p>{e(c[chr(110)+chr(111)+chr(116)+chr(101)])}</p>" if c.get("note") else ""}</div>'
 def dg(name, items, often):
-    chips = "".join(f'<span class="chip{" o" if often else ""}">{fi(chip_icon(x), 16)}{e(x)}</span>' for x in items)
+    chips = "".join(chip(x, " o" if often else "") for x in items)
     return f'<div class="dg{" o" if often else ""}"><div class="gh">{name}<span>{len(items)}</span></div><div class="chips">{chips}</div></div>'
 LV = data["love"]; cu = data["cuisines"]
 groups = [dg("Often", LV["often"], True)] if LV.get("often") else []
 if LV.get("later"): groups.append(dg("Now and then", LV["later"], False))
 S.append(f'''<section class="sc dk" aria-labelledby="love-h">{bg("crimson-blue", "rgba(20,24,40,.16)")}{head(LV["title"], LV.get("sub"), "love-h")}
-<div class="stack"><div class="cu{" odd" if len(cu) % 2 else ""}{" many" if len(cu) >= 4 else ""} rv">{"".join(kc(c) for c in cu)}</div>
+<div class="stack"><div class="cu{" odd" if len(cu) % 2 else ""}{" many" if len(cu) >= 4 else ""} rv">{"".join(kc(c, ic) for c, ic in zip(cu, CU_ICONS))}</div>
 {f'<div class="gl l dish rv">{chr(10).join([groups[0]] + ([chr(60)+"div class=hr"+chr(62)+chr(60)+"/div"+chr(62)] if len(groups) > 1 else []) + groups[1:])}</div>' if groups else ""}</div></section>''')
 
 # 5 spice and proteins — no heading, as in Figma
@@ -488,7 +487,7 @@ def prot_art(name):
     return "eggs" if a == "egg-fresh" else a   # proteins show the egg carton
 def prow(p):
     a = prot_art(p["name"])
-    art = ill(a) if a else f'<span class="ph" title="No picture yet">{fi("food", 22)}</span>'
+    art = ill(a) if a else ""
     how = f'<span class="r">{dots(p["freq"])}<span class="w">{e(p.get("label", ""))}</span></span>' if p.get("freq") else ""
     return f'<div class="pr"><span class="art">{art}</span><span class="nm">{e(p["name"])}</span>{how}</div>'
 lvl = data.get("spice", {}).get("level")
@@ -497,7 +496,7 @@ if lvl:
     LVL = {1: "Mild", 2: "Medium", 3: "Hot"}[lvl]
     chil = "".join(ill("chilli", "" if k < lvl else "off") for k in range(3))
     spice = (f'<div class="gl l spice rv" role="img" aria-label="Spice level: {LVL.lower()}"><div class="gauge">{gauge(lvl)}<div class="ch">{chil}</div></div>'
-             f'<div class="lvl"><span>Mild</span><b>{LVL}</b><span>Hot</span></div></div>')
+             f'<div class="lvl"><b>{LVL}</b></div></div>')
 prows = "".join(prow(p) for p in data.get("proteins", []))
 if spice or prows:
     S.append(f'''<section class="sc dk" aria-label="Spice and proteins">{bg("gold-black", "rgba(20,16,10,.2)")}<div class="stack">
@@ -532,7 +531,7 @@ def shelf(g):
 def fa(icon, title, desc, items, one=False):
     return f'<div class="fa{" one" if one else ""}"><span class="ib2">{fi(icon, 18)}</span><b>{title}</b><p class="d">{desc}</p><span class="its">{"".join(f"<i>{e(x)}</i>" for x in items)}</span></div>'
 fas = []
-if SD.get("filler"): fas.append(("vehicle_truck_profile", "Filler items", "Added to your cart to meet the minimum cart value", SD["filler"]))
+if SD.get("filler"): fas.append(("cart", "Filler items", "Added to your cart to meet the minimum cart value", SD["filler"]))
 if SD.get("stock"): fas.append(("home", "Always in stock", "Kept available at all times", SD["stock"]))
 FAS = f'<div class="fas rv">{"".join(fa(*x, one=len(fas) == 1) for x in fas)}</div>' if fas else ""
 KD = data.get("kitchen")
@@ -551,7 +550,8 @@ S.append(f'''<section class="sc kit" aria-labelledby="food-h">{bg("kitchen", "li
 # 7 the little thing we noticed — one card per person who has something of their own
 def info(r):
     s = f'<div class="s13">{e(r["sub"])}</div>' if r.get("sub") else ""
-    return f'<div class="info"><span class="ib">{fi(r.get("icon", "star"), 18)}</span><div><p class="lab">{e(r["label"])}</p><div class="v">{e(r["value"])}</div>{s}</div></div>'
+    ic = r.get("icon")
+    return f'<div class="info{"" if ic else " ni"}">{f"<span class=ib>{fi(ic, 18)}</span>" if ic else ""}<div><p class="lab">{e(r["label"])}</p><div class="v">{e(r["value"])}</div>{s}</div></div>'
 def pcard(p):
     a = p.get("allergies")
     pill = f'<span class="rt pill {"n" if a.lower().startswith("no ") else "al"}">{e(a)}</span>' if a else ""
@@ -563,7 +563,7 @@ if pcs:
 
 # 8 rules of the house — every tile says what it is about before the number
 RD = data["rules"]
-def kt(f): return f'<div class="kt"><div class="top"><span class="ib2">{fi(f.get("icon", "star"), 18)}</span><span class="tp">{e(f["topic"])}</span></div><b>{e(f["value"])}</b><p>{e(f["sub"])}</p></div>'
+def kt(f): return f'<div class="kt"><div class="top">{f"<span class=ib2>{fi(f[chr(105)+chr(99)+chr(111)+chr(110)], 18)}</span>" if f.get("icon") else ""}<span class="tp">{e(f["topic"])}</span></div><b>{e(f["value"])}</b><p>{e(f["sub"])}</p></div>'
 S.append(f'''<section class="sc dk" aria-labelledby="rules-h">{bg("green-teal", "linear-gradient(rgba(36,28,20,.5),rgba(36,28,20,.4) 260px,rgba(36,28,20,0) 560px),linear-gradient(rgba(250,248,244,.16),rgba(250,248,244,.16))")}{head(RD["title"], RD.get("sub"), "rules-h")}<div class="stack">
 {f'<div class="kr rv">{"".join(kt(f) for f in RD["facts"])}</div>' if RD.get("facts") else ""}
 {pair(RD.get("must"), RD.get("nogo"))}

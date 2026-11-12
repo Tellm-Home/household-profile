@@ -2,6 +2,7 @@
 # Used by build.py and make.py. Run on its own to check a file without building:
 #   python3 generator/check.py profiles/<house>/household.json
 import csv, json, os, re, sys, zlib
+import icons as rules   # which icons and pictures may be used (generator/icons.py)
 
 GEN = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(GEN)
@@ -44,7 +45,7 @@ def join_names(names, last=" & "):
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + last + names[-1]
 
 
-def icons():
+def icon_files():
     return {f[:-4] for f in os.listdir(os.path.join(GEN, "fluent")) if f.endswith(".svg")}
 
 
@@ -92,9 +93,10 @@ def normalize(d):
 
 
 def validate(d):
-    """Returns (errors, warnings). Errors stop the build; warnings are worth a look."""
-    E, W = [], []
-    ICONS, PICS = icons(), pictures()
+    """Returns (errors, warnings, confirm). Errors stop the build; warnings are worth a look;
+    confirm lists what must be asked of the teammate before the profile is sent."""
+    E, W, C = [], [], []
+    ICONS, PICS = icon_files(), pictures()
 
     def need(cond, msg):
         if not cond:
@@ -102,8 +104,13 @@ def validate(d):
         return cond
 
     def icon(name, where):
-        if name and name not in ICONS:
-            W.append(f"{where}: there is no icon called “{name}”, so a plain food icon is shown. Icons are the file names in generator/fluent")
+        """Icons must show what their line is about (docs/pictures-and-icons.md). None is fine."""
+        if not name:
+            return
+        if name in rules.DECORATIVE:
+            E.append(f"{where}: “{name}” is decorative and says nothing about the line. Use an icon that shows what it's about, or leave the icon out")
+        elif name not in rules.ICON_MEANING or name not in ICONS:
+            E.append(f"{where}: “{name}” isn't one of the allowed icons. Pick one from docs/pictures-and-icons.md that shows what the line is about, or leave it out")
 
     def text_pairs(items, where):
         for i, x in enumerate(items or []):
@@ -220,7 +227,13 @@ def validate(d):
             W.append(f"“{s}” has an exclamation mark; the profile's voice is calm")
         if re.search(r"\b(who orders|orders the|places the order|decides the menu|decides what)\b", s, re.I):
             W.append(f"“{s}” is about who orders or decides; leave that out of the profile")
-    return E, W
+    # the feedback loop: safety details are confirmed with the teammate, never assumed
+    for p in people:
+        if p.get("name") and not p.get("allergies"):
+            C.append(f"{p['name']}'s allergies and intolerances aren't confirmed. Ask; if there are none, write “No allergies”")
+    if not any([M.get("nogo"), (K or {}).get("nogo"), R.get("nogo")]):
+        C.append("No no-gos are recorded. Ask what the household never wants cooked, served or bought")
+    return E, W, C
 
 
 def load(path):
@@ -230,9 +243,11 @@ def load(path):
         except json.JSONDecodeError as x:
             sys.exit(f"{path} is not valid JSON: line {x.lineno}, column {x.colno}: {x.msg}")
     d = normalize(d)
-    E, W = validate(d)
+    E, W, C = validate(d)
     for w in W:
         print("warning:", w)
+    for c in C:
+        print("confirm:", c)
     if E:
         print("\nThe household file needs fixing before it can be built:")
         for x in E:

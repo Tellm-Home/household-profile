@@ -16,7 +16,7 @@ TOOLS = os.path.join(GEN, "tools")
 CHROMES = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
            os.path.expanduser("~/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")]
 # lines that fail contrast on purpose or are waiting on a design decision (see CLAUDE.md)
-KNOWN_CONTRAST = ("[k] About your household", "[tag] Household Profile", "[chip o]", "[SPAN]")
+KNOWN_CONTRAST = ("[k] About your household", "[tag] Household Profile", "[chip o", "[fp]", "[SPAN]")
 
 
 def find_file(arg):
@@ -43,8 +43,9 @@ def main():
     # 1 build (build.py checks the file first and stops with a list of what to fix)
     b = run([sys.executable, os.path.join(GEN, "build.py"), src], env=env)
     warnings = [l[len("warning: "):] for l in b.stdout.splitlines() if l.startswith("warning: ")]
+    confirm = [l[len("confirm: "):] for l in b.stdout.splitlines() if l.startswith("confirm: ")]
     if b.returncode != 0:
-        print(b.stdout.replace("warning: ", "Worth a look: "), b.stderr, sep="")
+        print(b.stdout.replace("warning: ", "Worth a look: ").replace("confirm: ", "Confirm with the teammate: "), b.stderr, sep="")
         sys.exit(1)
     html = next(l for l in b.stdout.splitlines() if l.endswith(".html"))
     out = os.path.dirname(html)
@@ -78,19 +79,29 @@ def main():
     if "--no-pdf" not in sys.argv:
         print(f"PDF:  {rel(pdf)}  ({height}px tall)")
     problems = 0
+    if confirm:
+        problems += len(confirm)
+        print("\nConfirm with the teammate before sending:")
+        for c in confirm:
+            print("  -", c)
     if over:
         problems += len(over)
         print("\nText that doesn't fit (shorten it in the household file):")
         for o in over:
             print("  -", re.sub(r"^\d+\s+(\+0px past \[shelf\] )?", "", o))
     if report.get("missing_art"):
-        print("\nNo picture yet (a plain icon is shown; ask the designer to draw it):")
+        print("\nNo picture yet, so none is shown (ask the designer to draw it):")
         for x in report["missing_art"]:
             print("  -", x)
-    generic = [x.split(":")[0] for x in report.get("auto_art", []) if x.endswith(": none")]
-    if generic:
-        print("\nNo food word found, so these show a generic picture (set their `art`):")
-        for x in generic:
+    bare = [x.split(":")[0] for x in report.get("auto_art", []) if x.endswith(": none")]
+    if bare:
+        print("\nThese cards name no food and have no picture (that's fine):")
+        for x in bare:
+            print("  -", x)
+    if report.get("off_topic_art"):
+        problems += len(report["off_topic_art"])
+        print("\nPictures that don't match their card (remove the `art` or name the food in the text):")
+        for x in report["off_topic_art"]:
             print("  -", x)
     tiles = sorted(set(report.get("text_logos", [])))
     if tiles:

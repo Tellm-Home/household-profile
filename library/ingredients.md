@@ -1,6 +1,6 @@
 # Ingredient library
 
-215 ingredients. 175 are drawn; 40 are still to make (0 P1, 0 P2, 40 P3).
+261 ingredients. 222 are drawn; 39 are still to make (0 P1, 0 P2, 39 P3).
 
 **How a new picture goes live:** save it as `library/illustrations/<file>.png`, using the file name below. Give it a transparent background, cropped tight, at least 150 px tall. The next build picks it up wherever a household's data mentions any of its names. Nothing in the code needs to change.
 
@@ -18,7 +18,7 @@
 | Ingredient | File name | Also called | Stand-in |
 |---|---|---|---|
 
-### P3 · 40
+### P3 · 39
 
 | Ingredient | File name | Also called | Stand-in |
 |---|---|---|---|
@@ -43,7 +43,6 @@
 | Sabudana | `sabudana.png` | sabudana, sago, javvarisi | none |
 | Daliya | `daliya.png` | daliya, dalia, broken wheat | none |
 | Quinoa | `quinoa.png` | quinoa | none |
-| Wraps | `wraps.png` | wrap, wraps, tortilla | none |
 | Lobia | `lobia.png` | lobia, black-eyed beans, chawli, karamani | none |
 | Horse gram | `horse-gram.png` | horse gram, kulthi, kollu, hurali | none |
 | Ajwain | `ajwain.png` | ajwain, carom seeds, omam | none |
@@ -74,7 +73,7 @@
 | Herbs and aromatics | Coriander leaves, Curry leaves, Mint, Lemon |
 | Fruit | Apple, Banana, Orange, Grapes, Strawberry, Avocado, Mango, Papaya, Pomegranate, Coconut, Watermelon, Guava, Pineapple, Tender coconut |
 | Dairy | Milk, Milk pouch, Curd, Yogurt (cup), Butter, Ghee, Buttermilk, Fresh cream |
-| Grains, flours and bread | Rice, Rice (bag), Atta, Maida, Besan, Sooji, Poha, Oats, Cornflakes, Ragi, Millets, Rice flour, Vermicelli, Pasta, Spaghetti, Noodles, Bread, Sliced bread (pack), Pav, Croissant |
+| Grains, flours and bread | Rice, Rice (bag), Atta, Maida, Besan, Sooji, Poha, Oats, Cornflakes, Ragi, Millets, Rice flour, Vermicelli, Pasta (dry), Spaghetti, Noodles, Bread, Sliced bread (pack), Pav, Croissant, Wraps |
 | Dals and pulses | Toor dal, Moong dal, Green moong, Urad dal, Chana dal, Masoor dal, Dried peas |
 | Spices | Masala dabba, Turmeric, Red chilli powder, Cumin, Mustard seeds, Coriander seeds, Fenugreek seeds, Black pepper, Cinnamon and cloves, Cardamom, Bay leaves, Dry red chillies, Red chilli (fresh), Masala packet, Coriander powder, Hing, Fennel seeds |
 | Oils and fats | Cooking oil, Sunflower oil, Mustard oil, Coconut oil, Olive oil, Groundnut oil |
@@ -83,3 +82,10 @@
 | Nuts and dry fruit | Almonds, Cashews, Raisins, Walnuts, Dates |
 | Snacks and ready to cook | Idli and dosa batter, Biscuits, Namkeen, Instant noodles, Papad, Rusk |
 | Drinks | Tea, Coffee, Green tea, Malt drink, Soft drinks, Water can |
+| Cooked dishes | Roti, Paratha, Dosa, Idli, Sabzi, Curry or gravy, Dal (cooked), Biryani, Curd rice, Omelette, Grilled chicken, Thali, Pasta, Burrito bowl |
+| Meal moments | Tiffin box, Kids' lunchbox, Meal-prep boxes, Ordered in, Eating out, Guests' spread, Fasting plate |
+| Drinks and fitness | Protein bar, Protein shake, Diet soda, Filter coffee, Chai, Lassi |
+| Kitchen equipment | Microwave, Air fryer, Pressure cooker, Cast-iron kadai, Sandwich maker, Fridge |
+| Storage, cleaning and leftovers | Leftovers box, Washing up, Dustbin, Compost |
+| Shopping | Sabzi cart, Kirana, Doorstep milk, Butcher |
+| Household situations | Gym, Office, Travel, School, Festival |

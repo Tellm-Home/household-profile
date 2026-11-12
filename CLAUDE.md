@@ -30,6 +30,8 @@ The household file format and the writing rules are in [docs/household-file.md](
 
 - **Only facts from the visit.** Never invent content to fill a section; leave it out and say what was left out.
 - **Nothing about who orders or who decides the menu.** Rules are the household's preferences, not things M does.
+- **Ask before drafting.** Every person's allergies and intolerances, the no-gos, and anything else important the notes don't answer, in one short message. Never assume "No allergies". The build won't say "Ready to send" until allergies are confirmed.
+- **Pictures and icons only when they show what the line names**, otherwise none. Never star, heart, sparkle or food. Rules in [docs/pictures-and-icons.md](docs/pictures-and-icons.md) and `generator/icons.py`.
 - **Privacy.** `profiles/` holds real households and is git-ignored. Never commit it, never copy real household content into `examples/`, `docs/` or code, and never send a profile anywhere yourself. Examples use made-up people only.
 - **Making a profile never changes the design.** Don't edit `generator/build.py`, the CSS or `library/` while making a profile. Design changes are separate work for the designer.
 - Don't commit or push unless the person asks.
@@ -37,9 +39,9 @@ The household file format and the writing rules are in [docs/household-file.md](
 ## Design
 
 - Source of truth: Figma file `oNxq6P6BXhjgCKiZENgWb3`, frame `199:463` (the final flow). Illustrations are in section `260:21802`, avatars in `260:21037` and logos in `260:21912`.
-- Figtree is the only typeface (no serif). Primary purple `#A96ADD`. Figma lilacs: icon boxes `#C599EC`, "Often" chips `#BE95E2`. Note pills: blue-lilac gradient with `#3A4FC0` text.
+- Figtree is the only typeface (no serif). Purple `#A96ADD` is the one accent. It's the background of the icon boxes, the "Often" chips and every pill, with white on top, and the colour of the "Often" count. It replaced the Figma lilacs (`#C599EC`, `#BE95E2`) on the designer's request.
 - All icons are Fluent UI System Icons (`generator/fluent`, MIT).
-- Accepted contrast exceptions (make.py hides them): the "About your household" label at 50% opacity (3.06:1, by request), the "Household Profile" tag on the photo, and white text on the lilac "Often" chips (2.45:1) with the lilac "Often" count (2.85:1). The chips and count are kept as in Figma until the designer decides otherwise.
+- Accepted contrast exceptions (make.py hides them): the "About your household" label at 50% opacity (3.06:1, by request), the "Household Profile" tag on the photo, and white text on `#A96ADD` chips and pills (3.63:1) with the purple "Often" count. The designer chose `#A96ADD`; a darker purple would pass 4.5:1 if that's ever wanted.
 - App logos in `library/logos` are third-party trademarks, used internally to show which apps a household uses. `sources.csv` records where each came from.
 - Figma asset and screenshot URLs are short-lived secrets: don't paste them into files or messages.
 
