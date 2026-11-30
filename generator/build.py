@@ -364,6 +364,7 @@ h2{font-size:28px;line-height:32px;font-weight:600;letter-spacing:-.02em;margin:
 .pc .ph{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 .pc .nm{font-size:17px;line-height:22px;font-weight:600}
 .pc .rt{margin-left:auto}
+.pc .pill.al{height:auto;min-height:24px;padding:4px 10px;line-height:16px;white-space:normal;text-align:right;max-width:44%}
 
 /* closing */
 .closing{padding-bottom:120px}
@@ -553,11 +554,13 @@ def info(r):
     ic = r.get("icon")
     return f'<div class="info{"" if ic else " ni"}">{f"<span class=ib>{fi(ic, 18)}</span>" if ic else ""}<div><p class="lab">{e(r["label"])}</p><div class="v">{e(r["value"])}</div>{s}</div></div>'
 def pcard(p):
-    a = p.get("allergies")
-    pill = f'<span class="rt pill {"n" if a.lower().startswith("no ") else "al"}">{e(a)}</span>' if a else ""
-    return f'<div class="gl l pc rv"><div class="ph">{ava(p, 72)}<div><div class="nm">{e(p["name"])}</div>{diet(p["diet"])}</div>{pill}</div>{"".join(info(r) for r in p["noticed"])}</div>'
+    # a red chip only for a real allergy; "No allergies" shows nothing. What to watch for goes on the first line below
+    al = check.has_allergy(p)
+    pill = f'<span class="rt pill al">{e(p["allergies"])}</span>' if al else ""
+    rows = ([{"icon": "warning", "label": "Intolerance" if "intoleran" in p["allergies"].lower() else "Allergy", "value": p["allergy_detail"]}] if al and p.get("allergy_detail") else []) + p["noticed"]
+    return f'<div class="gl l pc rv"><div class="ph">{ava(p, 72)}<div><div class="nm">{e(p["name"])}</div>{diet(p["diet"])}</div>{pill}</div>{"".join(info(r) for r in rows)}</div>'
 ND = data["noticed"]
-pcs = "".join(pcard(p) for p in people if p.get("noticed"))
+pcs = "".join(pcard(p) for p in people if p.get("noticed") or check.has_allergy(p))
 if pcs:
     S.append(f'''<section class="sc dk" aria-labelledby="one-h">{bg("green-black", "linear-gradient(rgba(36,28,20,.6),rgba(36,28,20,.45) 260px,rgba(36,28,20,0) 560px),linear-gradient(rgba(250,248,244,.1),rgba(250,248,244,.1))")}{head(ND["title"], ND.get("sub"), "one-h")}<div class="stack">{pcs}</div></section>''')
 

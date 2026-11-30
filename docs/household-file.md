@@ -13,7 +13,7 @@ Two complete examples, with made-up people: [examples/four-people](../examples/f
 - **About the household, in their words.** Rules are the household's preferences ("Ask before throwing anything out"), not things M does.
 - **Never who orders or who decides the menu.** Leave that out entirely.
 - **Short and calm.** Sentence case. No exclamation marks, no emoji. Titles, chips and labels don't end with a full stop. A sub line under a heading is one short sentence.
-- **Something only one person avoids** goes on that person's card, as a `noticed` line labelled "Skips" ("Rajma, broccoli and beans"). No-gos are for the whole house; if one must name a person, say so ("Raw capsicum for Bilal").
+- **Something only one person avoids** goes on that person's card, as a `noticed` line labelled "Avoids" ("Rajma, broccoli and beans"). No-gos are for the whole house; if one must name a person, say so ("Raw capsicum for Bilal").
 - **Timing and planning are fine** ("The home meal is confirmed on Friday"). Who decides or orders is not.
 - **Indian English and Indian names for food.** "Curd", "sabzi", "dal", "seer fish". Write it the way the household says it.
 
@@ -26,7 +26,7 @@ Everything not shown here is filled in automatically: the title ("Asha & Bilal")
   "visit": "2026-11-04",
   "people": [
     {"name": "Asha", "diet": "veg", "allergies": "No allergies", "likes": "Filter coffee"},
-    {"name": "Bilal", "diet": "nonveg", "allergies": "Peanut allergy"}
+    {"name": "Bilal", "diet": "nonveg", "allergies": "Peanut allergy", "allergy_detail": "Peanuts, including oil"}
   ],
   "hero": {"about": {"big": "One sentence about the household", "small": "An optional second, smaller line"}},
   "household": {"sub": "A vegetarian and a non-veg, one kitchen"},
@@ -64,7 +64,8 @@ The page runs top to bottom in this order.
 |---|---|---|
 | `name` | First name | Required |
 | `diet` | `nonveg`, `veg` or `egg` (eggetarian) | Required |
-| `allergies` | What it is, e.g. "Peanut allergy", or "No allergies" | Confirmed with the teammate for every person. Until then, leave it out: the card says nothing about allergies and the build lists it under "Confirm with the teammate before sending". Only real allergies; dislikes go in no-gos. An intolerance ("lactose intolerant") counts if they said so |
+| `allergies` | What it is, e.g. "Peanut allergy", or "No allergies" | Confirmed with the teammate for every person. Until then, leave it out: the card says nothing about allergies and the build lists it under "Confirm with the teammate before sending". Only real allergies; dislikes go in no-gos. An intolerance ("lactose intolerant") counts if they said so. A real allergy shows as a red chip on their card in "The little thing we noticed"; "No allergies" shows no chip |
+| `allergy_detail` | What to watch for, e.g. "Peanuts, including oil" | Optional, only with a real allergy and only what the visit said. Shown as the "Allergy" line under the chip. Leave it out if the visit said nothing more |
 | `likes` | One short thing they like | Optional. Shown on their card |
 | `avatar` | 1 to 24 | Optional; picked automatically. The faces are in `library/avatars` |
 | `noticed` | Small personal things for "The little thing we noticed" | Optional list of `{"icon", "label", "value"}`, e.g. `{"icon": "weather_sunny", "label": "Mornings", "value": "Carrot or beetroot juice"}`. `icon` is optional and must mean exactly what the line is about ([allowed icons](pictures-and-icons.md)). A person with none gets no card |
@@ -143,7 +144,7 @@ Leave out `kitchen` entirely if nothing was said about it.
 
 ### The little thing we noticed
 
-`noticed.sub`, e.g. "Just the way you both like it". The cards come from each person's `noticed` list.
+`noticed.sub`, e.g. "Just the way you both like it". The cards come from each person's `noticed` list, plus the allergy chip and its `allergy_detail` line for anyone with a real allergy.
 
 ### Rules of the house
 

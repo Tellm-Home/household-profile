@@ -53,7 +53,8 @@ Rules that matter more than anything else:
 - Don't set `avatar`, `title`, `greeting` or the standard headings; they're filled in. Set them only if the person asks.
 - **Proteins:** use the `freq` and `label` steps in the guide (4 Every day, 3 Day to day, 2 Often or Once in a while, 1 Occasionally), so every profile reads the same. If the notes don't say how often, leave `freq` and `label` out.
 - **Spice:** only if the notes say. "Spicy" is 3, "normal" or "medium" is 2, "mild" or "not spicy" is 1. Otherwise leave `spice` out.
-- **Something only one person avoids** goes on their card as a "Skips" line in `noticed`, not in the house no-gos.
+- **Something only one person avoids** goes on their card as an "Avoids" line in `noticed` ("Mushrooms"), not in the house no-gos.
+- **A real allergy** goes in `allergies` ("Peanut allergy"), which becomes the red chip; what to watch for goes in `allergy_detail` ("Peanuts, including oil"), only if the visit said it. "No allergies" shows no chip.
 
 ## 4. Check it with the person before building
 

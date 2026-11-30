@@ -26,6 +26,19 @@ DEFAULTS = {
 DIETS = {"nonveg", "veg", "egg"}
 SHELVES = ["chicken", "seafood", "eggs", "fresh", "mutton", "dairy", "bakery", "groceries"]
 AVATARS = 24
+# The colour of each face in library/avatars, so two people in a house never share a colour
+AVATAR_COLOUR = {1: "purple", 11: "purple", 16: "purple", 21: "purple",
+                 2: "red", 9: "red", 13: "red", 20: "red",
+                 3: "green", 10: "green", 17: "green", 24: "green",
+                 4: "yellow", 7: "yellow", 14: "yellow", 19: "yellow",
+                 5: "blue", 12: "blue", 15: "blue", 23: "blue",
+                 6: "pink", 8: "pink", 18: "pink", 22: "pink"}
+
+
+def has_allergy(p):
+    """True when the person has a real, confirmed allergy (not “No allergies”)."""
+    a = (p.get("allergies") or "").strip().lower()
+    return bool(a) and not a.startswith(("no ", "none", "nil"))
 # Names people use for an app -> the logo file's slug in library/logos/sources.csv
 ALIAS = {"swiggy instamart": "instamart", "bb now": "bigbasket", "big basket": "bigbasket", "amazon fresh": "amazon", "amazon now": "amazon",
          "dmart": "dmart-ready", "nature's basket": "natures-basket", "fresh to home": "freshtohome", "prime cut": "primecut"}
@@ -65,22 +78,34 @@ def normalize(d):
         if p.get("name"):
             p.setdefault("id", slugify(p["name"]))
         p.setdefault("noticed", [])
+        # older files: the allergy's details were a "noticed" line, and one person's avoids were "Skips"
+        for r in list(p["noticed"]):
+            if (r.get("label") or "").strip().lower() in ("allergy", "allergies") and has_allergy(p) and not p.get("allergy_detail"):
+                p["allergy_detail"] = r.get("value")
+                p["noticed"].remove(r)
+            elif (r.get("label") or "").strip().lower() == "skips":
+                r["label"] = "Avoids"
     names = [p["name"] for p in people if p.get("name")]
     if names:
         d.setdefault("title", join_names(names))
         d.setdefault("hero", {}).setdefault("greeting", "Hey " + join_names(names) + ",")
     if d.get("title"):
         d.setdefault("slug", slugify(d["title"]))
-    # each person gets a different avatar; the same name always gets the same one
+    # each person gets a different avatar in a different colour; the same name always gets the same one
     used = {int(p["avatar"]) for p in people if str(p.get("avatar", "")).isdigit()}
+    colours = {AVATAR_COLOUR.get(n) for n in used}
     for p in people:
         if str(p.get("avatar", "")).isdigit() or not p.get("name"):
             continue
         n = zlib.crc32(p["name"].lower().encode()) % AVATARS + 1
-        while n in used and len(used) < AVATARS:
+        free_colour = len(colours) < len(set(AVATAR_COLOUR.values()))
+        for _ in range(AVATARS):
+            if n not in used and (AVATAR_COLOUR.get(n) not in colours or not free_colour):
+                break
             n = n % AVATARS + 1
         p["avatar"] = n
         used.add(n)
+        colours.add(AVATAR_COLOUR.get(n))
     for path, val in DEFAULTS.items():
         if path[0] == "kitchen" and "kitchen" not in d:
             continue
@@ -142,7 +167,11 @@ def validate(d):
         need(1 <= a <= AVATARS, f"{w}: avatar must be a number from 1 to {AVATARS}")
         if a in avs:
             W.append(f"{w}: avatar {a} is already used by someone else in this house")
+        elif AVATAR_COLOUR.get(a) in {AVATAR_COLOUR.get(x) for x in avs}:
+            W.append(f"{w}: avatar {a} is the same colour as someone else's in this house; pick another colour")
         avs.add(a)
+        if has_allergy(p) and not p.get("allergy_detail"):
+            W.append(f"{w}: the allergy chip has nothing under it. If the visit said more (what to watch for, “including oil”), add it as allergy_detail")
         for r in p.get("noticed", []):
             need(r.get("label") and r.get("value"), f"{w}: each “noticed” line needs a label and a value")
             icon(r.get("icon"), f"{w} noticed “{r.get('label')}”")
