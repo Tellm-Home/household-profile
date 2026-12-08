@@ -30,8 +30,8 @@ The household file format and the writing rules are in [docs/household-file.md](
 
 - **Only facts from the visit.** Never invent content to fill a section; leave it out and say what was left out.
 - **Nothing about who orders or who decides the menu.** Rules are the household's preferences, not things M does.
-- **Ask before drafting.** Every person's allergies and intolerances, the no-gos, and anything else important the notes don't answer, in one short message. Never assume "No allergies". The build won't say "Ready to send" until allergies are confirmed.
-- **Pictures and icons only when they show what the line names**, otherwise none. Never star, heart, sparkle or food. Rules in [docs/pictures-and-icons.md](docs/pictures-and-icons.md) and `generator/icons.py`.
+- **Ask before drafting.** Every person's allergies and intolerances, the no-gos, and anything else important the notes don't answer, in one short message. Never assume "No allergies". The build won't say "Ready to send" until allergies are confirmed and every protein has a frequency.
+- **Pictures and icons only when they show what the line names.** No picture of another food as a stand-in: without a picture, a card shows an icon for that kind of food, or nothing. Never star, heart, sparkle or food. Rules in [docs/pictures-and-icons.md](docs/pictures-and-icons.md) and `generator/icons.py`.
 - **Privacy.** `profiles/` holds real households and is git-ignored. Never commit it, never copy real household content into `examples/`, `docs/` or code, and never send a profile anywhere yourself. Examples use made-up people only.
 - **Making a profile never changes the design.** Don't edit `generator/build.py`, the CSS or `library/` while making a profile. Design changes are separate work for the designer.
 - Don't commit or push unless the person asks.

@@ -57,9 +57,8 @@ with open(os.path.join(LIB, "ingredients.csv")) as f:
 # dishes show an ingredient picture only where that ingredient is what you see (icons.DISH_PICTURE)
 PATS = sorted([(a, [f], s, nm) for a, f, s, nm in INDEX] + [(d, fs, "", d) for d, fs in icons.DISH_PICTURE], key=lambda x: -len(x[0]))
 def resolve(file, stand, name):
+    # only a picture of the thing itself; a stand-in of another food is never shown (the card gets an icon instead)
     if file in HAVE: return file
-    if stand and stand in HAVE:
-        REPORT["stand_ins"].append(f"{name} → {stand} (draw {file}.png)"); return stand
     REPORT["missing_art"].append(f"{name} (draw {file}.png)"); return None
 def art_for(text, n=2):
     """Pictures for the ingredients a phrase mentions, in the order they appear."""
@@ -357,6 +356,7 @@ h2{font-size:28px;line-height:32px;font-weight:600;letter-spacing:-.02em;margin:
 .fa .d{margin:-4px 0 0;font-size:12px;line-height:16px;color:var(--mut)}
 .fa .its{display:flex;flex-wrap:wrap;gap:6px;padding-top:4px}
 .fa .its i{font-style:normal;padding:5px 10px;border-radius:14px;background:#F3F0EA;font-size:13px;line-height:18px;font-weight:500}
+.fa.st .its i{background:#fff}
 .fa.one{grid-column:1/-1}
 .sub2{margin-top:44px}
 
@@ -433,7 +433,7 @@ def pick(where, text, context, explicit, n):
             if a not in named: REPORT["off_topic_art"].append(f"{where}: {a} isn't a food this card names")
         return explicit, None
     arts = named[:n]
-    icon = None if arts else icons.first(icons.MEAL_CONTEXT_ICON, context)
+    icon = None if arts else (icons.first(icons.DISH_ICON, text) or icons.first(icons.MEAL_CONTEXT_ICON, context))
     REPORT["auto_art"].append(f'{where}: {", ".join(arts) or (icon and "icon " + icon) or "none"}')
     return arts, icon
 def meal(m):
@@ -483,12 +483,14 @@ def gauge(level):
         out += f'<path d="M{x0:.1f} {y0:.1f} A{r} {r} 0 0 1 {x1:.1f} {y1:.1f}" stroke="{col}" stroke-width="12" stroke-linecap="round" fill="none"/>'
     return f'<svg width="174" height="87" viewBox="0 0 174 87" aria-hidden="true">{out}</svg>'
 def prot_art(name):
+    """The protein's own picture; else an icon for its kind (fish, meat, egg, vegetarian); else nothing."""
     a = (art_for(name, 1) or [None])[0]
     if a is None and not any(name in x for x in REPORT["missing_art"]): REPORT["missing_art"].append(f"{name} (not in the ingredient index)")
-    return "eggs" if a == "egg-fresh" else a   # proteins show the egg carton
+    if a: return ("eggs" if a == "egg-fresh" else a), None   # proteins show the egg carton
+    return None, icons.first(icons.PROTEIN_ICON, name)
 def prow(p):
-    a = prot_art(p["name"])
-    art = ill(a) if a else ""
+    a, ic = prot_art(p["name"])
+    art = ill(a) if a else (f'<span class="ph">{fi(ic, 22)}</span>' if ic else "")
     how = f'<span class="r">{dots(p["freq"])}<span class="w">{e(p.get("label", ""))}</span></span>' if p.get("freq") else ""
     return f'<div class="pr"><span class="art">{art}</span><span class="nm">{e(p["name"])}</span>{how}</div>'
 lvl = data.get("spice", {}).get("level")
@@ -530,7 +532,7 @@ def shelf(g):
     pics = f'<span class="pp{" eggs" if g["kind"] == "eggs" else ""}">{"".join(ill(a) for a in arts)}</span>'
     return f'<div class="shelf"><div class="lr"><span class="t17">{e(title)}</span>{note}</div><div class="it">{pics}{apps}</div></div>'
 def fa(icon, title, desc, items, one=False):
-    return f'<div class="fa{" one" if one else ""}"><span class="ib2">{fi(icon, 18)}</span><b>{title}</b><p class="d">{desc}</p><span class="its">{"".join(f"<i>{e(x)}</i>" for x in items)}</span></div>'
+    return f'<div class="fa{" one" if one else ""}{" st" if icon == "home" else ""}"><span class="ib2">{fi(icon, 18)}</span><b>{title}</b><p class="d">{desc}</p><span class="its">{"".join(f"<i>{e(x)}</i>" for x in items)}</span></div>'
 fas = []
 if SD.get("filler"): fas.append(("cart", "Filler items", "Added to your cart to meet the minimum cart value", SD["filler"]))
 if SD.get("stock"): fas.append(("home", "Always in stock", "Kept available at all times", SD["stock"]))

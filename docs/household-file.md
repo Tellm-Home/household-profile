@@ -109,7 +109,7 @@ The cuisine tiles above the dishes come from `cuisines`.
 | Field | What it is |
 |---|---|
 | `spice.level` | 1 mild (little or no chilli), 2 medium (normal home spice), 3 hot (they ask for it spicy). Leave `spice` out if the notes don't say; the gauge is then not shown |
-| `proteins` | `{"name": "Seer, kingfish", "freq": 2, "label": "Once in a while"}`. The picture is found from the name. Put the one they eat most first. If the notes don't say how often, leave out `freq` and `label`: the row shows only the protein |
+| `proteins` | `{"name": "Seer, kingfish", "freq": 2, "label": "Once in a while"}`. The picture is found from the name. Put the one they eat most first. Every protein shows how often: take `freq` and `label` from what the household said ("chicken on weekends" is 2, Often). If the visit doesn't say, ask the teammate; the build won't say "Ready to send" until every protein has one. A protein with no picture of its own shows an icon for its kind (fish, meat, egg or the vegetarian leaf), never a picture of another food |
 
 `freq` is the number of dots out of 4. Use these steps and labels, so every profile reads the same way:
 

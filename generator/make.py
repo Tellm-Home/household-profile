@@ -30,6 +30,24 @@ def run(cmd, **kw):
     return subprocess.run(cmd, capture_output=True, text=True, **kw)
 
 
+PAGE_MAX = 1400   # px at 390 wide: about one and a half phone screens per PDF page
+
+
+def page_breaks(cuts, height):
+    """Where the PDF starts each page. Cuts only fall between sections or between cards ("s" or "c" from
+    measure.py). A page ends at a section boundary when that fills at least half of it, else at the last
+    card gap that fits; a section or card taller than a page gets a page of its own."""
+    ys, y = [0], 0
+    cuts = sorted(c for c in cuts if 0 < c[0] < height)
+    while height - y > PAGE_MAX:
+        fit = [c for c in cuts if y < c[0] <= y + PAGE_MAX]
+        sec = [c for c in fit if c[1] == "s" and c[0] - y >= PAGE_MAX / 2]
+        nxt = (sec or fit or [c for c in cuts if c[0] > y][:1] or [None])[-1]
+        if not nxt: break
+        y = nxt[0]; ys.append(y)
+    return ys + [height]
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     if not args:
@@ -58,6 +76,12 @@ def main():
         print(m.stdout, m.stderr)
         sys.exit("Chrome couldn't render the page. Is Chrome up to date and allowed to run?")
     height = int(hm.group(1))
+    hc = re.search(r"^CUTS (.*)$", m.stdout, re.M)
+    pages = page_breaks(json.loads(hc.group(1)) if hc else [], height)
+    hk = re.search(r"^CARDS (.*)$", m.stdout, re.M)
+    split = [y for y in pages[1:-1] for a, b in (json.loads(hk.group(1)) if hk else []) if a < y < b]
+    if split:   # never expected: cut points only come from gaps between cards
+        sys.exit(f"A PDF page break would cut through a card (at {split[0]}px). Tell the designer; the page itself is fine.")
     over = [l[len("OVERFLOW"):].strip() for l in m.stdout.splitlines() if l.startswith("OVERFLOW")]
     contrast = [l.strip() for l in m.stdout.splitlines() if "FAIL" in l and not any(k in l for k in KNOWN_CONTRAST)]
 
@@ -65,7 +89,7 @@ def main():
     pdf = os.path.join(out, os.path.basename(html)[:-5] + ".pdf")
     if "--no-pdf" not in sys.argv:
         title = re.search(r"<title>(.*?)</title>", open(html).read()).group(1)
-        p = run(["/bin/zsh", os.path.join(TOOLS, "pdf.sh"), html, str(height), pdf], env=dict(env, PDF_TITLE=__import__("html").unescape(title)))
+        p = run(["/bin/zsh", os.path.join(TOOLS, "pdf.sh"), html, pdf, *map(str, pages)], env=dict(env, PDF_TITLE=__import__("html").unescape(title)))
         if p.returncode != 0 or not os.path.exists(pdf):
             print(p.stdout, p.stderr)
             sys.exit("The PDF step failed. It needs the Xcode command line tools: run  xcode-select --install")
@@ -77,7 +101,7 @@ def main():
     rel = lambda p: os.path.relpath(p, ROOT)
     print(f"Page: {rel(html)}")
     if "--no-pdf" not in sys.argv:
-        print(f"PDF:  {rel(pdf)}  ({height}px tall)")
+        print(f"PDF:  {rel(pdf)}  ({len(pages) - 1} pages)")
     problems = 0
     if confirm:
         problems += len(confirm)
@@ -90,7 +114,7 @@ def main():
         for o in over:
             print("  -", re.sub(r"^\d+\s+(\+0px past \[shelf\] )?", "", o))
     if report.get("missing_art"):
-        print("\nNo picture yet, so none is shown (ask the designer to draw it):")
+        print("\nNo picture yet, so the card shows an icon for its kind, or nothing (ask the designer to draw it):")
         for x in report["missing_art"]:
             print("  -", x)
     bare = [x.split(":")[0] for x in report.get("auto_art", []) if x.endswith(": none")]

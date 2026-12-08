@@ -1,6 +1,6 @@
 # Pictures and icons
 
-**One rule: a picture or icon must show the thing its line names. If nothing fits, show nothing.** A generic stand-in, like a spice box, a star or a plain "food" icon, tells the household nothing and makes the profile look templated, so the generator never adds one.
+**One rule: a picture or icon must show the thing its line names. Without a picture, an icon for that kind of food; if nothing fits, show nothing.** A generic stand-in, like a spice box, a star or a plain "food" icon, tells the household nothing and makes the profile look templated, so the generator never adds one.
 
 The rules live in [generator/icons.py](../generator/icons.py). The build follows them, and `check.py` refuses icons that break them. This page is generated from that file by `generator/tools/make_icon_doc.py`.
 
@@ -35,8 +35,21 @@ The rules live in [generator/icons.py](../generator/icons.py). The build follows
 | breakfast, morning | `weather_sunny` |
 | dinner, night, evening | `weather_moon` |
 | snack | `cookies` |
+| gym, workout, post-workout, pre-workout | `dumbbell` |
+| birthday, festival, celebrat, party | `gift` |
+| grocer | `shopping_bag` |
+| juice | `drink_to_go` |
 
-- **Proteins without a picture yet** show an empty space.
+- **A card or protein whose food has no picture yet** shows an icon for what kind of food it is, never a picture of another food. Proteins use this table, first match wins; if nothing matches, the space stays empty:
+
+| Words in the protein | Icon |
+|---|---|
+| eggs, omelet, omelette, bhurji, anda | `food_egg` |
+| chicken, mutton, keema, kheema, meat, lamb, goat, beef, pork, liver, offal, kaleji, duck, turkey | `food_chicken_leg` |
+| fish, prawn, shrimp, seer, surmai, mackerel, bangda, sardine, pomfret, crab, squid, rohu, hilsa | `food_fish` |
+| protein powder, whey, protein shake, protein bar | `dumbbell` |
+| paneer, tofu, soya, soy, tempeh, seitan, rajma, chana, chole, chickpea, dal, lentil, sprout, beans, moong, urad, masoor, peanut, nuts, almond, cheese, curd, yoghurt, dahi, mushroom, milk | `leaf_one` |
+
 - **`art` in a household file** is only for choosing between things the card already names. The build flags `art` for something the card doesn't mention.
 
 ## Icons on dish and cuisine chips
@@ -46,7 +59,7 @@ A chip gets an icon only when one shows that dish. Everything else is a plain te
 | Words in the dish | Icon |
 |---|---|
 | eggs, omelet, omelette, bhurji, anda | `food_egg` |
-| chicken, mutton, keema, kheema, meat, lamb, goat, beef, pork | `food_chicken_leg` |
+| chicken, mutton, keema, kheema, meat, lamb, goat, beef, pork, liver, offal, kaleji, duck, turkey | `food_chicken_leg` |
 | fish, prawn, shrimp, seer, surmai, mackerel, bangda, sardine, pomfret, crab, squid, rohu, hilsa | `food_fish` |
 | salad | `bowl_salad` |
 | noodle, chow mein, hakka, maggi, ramen, thukpa | `bowl_chopsticks` |
@@ -119,6 +132,23 @@ People's "noticed" lines and the rules tiles take an `icon` only when one of the
 | `cookies` | biscuits, cookies |
 | `drink_coffee` | coffee, tea |
 | `drink_to_go` | a drink taken out, juice |
+| `drink_bottle` | a bottle, juice or milk in bottles |
+| `drink_wine` | wine, drinks with dinner |
+| `drink_beer` | beer |
+| `water` | drinking water, a water can |
+| `shopping_bag` | groceries, a grocery run |
+| `vehicle_truck_bag` | grocery delivery |
+| `gas_propane` | the gas cylinder |
+| `archive` | the pantry, stored staples |
+| `bin_recycle` | waste, recycling, compost |
+| `earth_leaf` | organic, natural produce |
+| `dumbbell` | the gym, fitness, protein goals |
+| `run` | exercise, a run, a walk |
+| `heart_pulse` | health, a diet for health |
+| `pill` | supplements, medicines |
+| `scales` | weight, portion size |
+| `gift` | birthdays, festivals, celebrations |
+| `animal_paw_print` | pets, pet food |
 
 **Never use:** food, heart, sparkle, star. They're decorative and say nothing about the line, so the check stops the build if one is used.
 

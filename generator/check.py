@@ -208,7 +208,9 @@ def validate(d):
     for p in d.get("proteins", []):
         need(p.get("name"), "each protein needs a name")
         if "freq" in p:
-            need(p["freq"] in (1, 2, 3, 4) and p.get("label"), f"protein {p.get('name')}: freq must be 1 to 4 (dots shown) and needs a label. Leave both out if the notes don't say how often")
+            need(p["freq"] in (1, 2, 3, 4) and p.get("label"), f"protein {p.get('name')}: freq must be 1 to 4 (dots shown) and needs a label")
+        elif p.get("name"):
+            C.append(f"How often do they eat {p['name']}? Every protein shows how often; take it from the visit, or ask")
 
     S = d.get("sources", {})
     need(S.get("groups"), "sources.groups is empty: add at least one shelf")

@@ -11,14 +11,14 @@ python3 generator/make.py <house> --no-pdf # page only, while editing
 1. `check.py` fills in the standard text and avatars, then checks the file.
 2. `build.py` writes the page.
 3. `tools/measure.py` renders the page at 390px. It gets the page height and flags text that runs past its card.
-4. `tools/pdf.sh` makes the PDF: a single tall page, from four 2x Chrome screenshots joined by `img2pdf.swift`.
+4. `tools/pdf.sh` makes the PDF: phone-sized pages of up to about 1400px each, cut only between sections or between cards (the cut points come from `measure.py`, the choice from `page_breaks` in `make.py`). Each page is a 2x Chrome screenshot, joined by `img2pdf.swift`. A single very tall page looked blurry when opened on an iPhone.
 
 A house's folder ends up holding:
 
 - `household-<slug>.html` and `household-<slug>.pdf`
 - `preview-full-page.png`
 - `assets/`, with only the files the page uses
-- `report.json`, which lists pictures that aren't drawn yet, stand-ins in use, vendors shown as text tiles, and meal pictures picked automatically
+- `report.json`, which lists pictures that aren’t drawn yet, vendors shown as text tiles, and meal pictures picked automatically
 
 ## What adapts to the data
 
@@ -29,7 +29,7 @@ A house's folder ends up holding:
 | Platforms | A library logo when there is one (`library/logos`), otherwise the text tile. Names are matched loosely ("Swiggy Instamart" → instamart, aliases in `check.py`) |
 | Meals | Any number of meals. Without `art`, the picture is chosen from the words in `what`. Per-person rows (`each`) show that person's avatar |
 | Food you love | 1–6 cuisine tiles. With an odd count, the first tile goes full width. From 4 tiles up, the names get smaller. Dish chips get Fluent icons from their words |
-| Proteins | Pictures come through the ingredient index (`library/ingredients.csv`). An ingredient that isn't drawn yet uses its stand-in, or a placeholder if it has none |
+| Proteins | Pictures come through the ingredient index (`library/ingredients.csv`). An ingredient that isn't drawn yet shows an icon for its kind (`PROTEIN_ICON` in `icons.py`), never a picture of another food |
 | Where your food comes from | Shelves always run in this order: chicken, seafood, eggs, fresh food and veggies. Optional `mutton`, `dairy` and `bakery` shelves come after. Each shelf has optional `items` (which pick its pictures), a `note` and `apps` |
 | Rules of the house | Each tile has a `topic`, a big `value` and a `sub`. With an odd count, the last tile goes full width |
 

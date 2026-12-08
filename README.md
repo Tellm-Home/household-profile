@@ -1,6 +1,6 @@
 # M household profiles
 
-After a home visit we send each household a profile: a one-page phone-sized PDF of how their kitchen runs, covering who lives there, what they eat, where their food comes from and the rules of the house.
+After a home visit we send each household a profile: a phone-sized PDF of how their kitchen runs, covering who lives there, what they eat, where their food comes from and the rules of the house.
 
 This project makes that profile from your visit notes. You don't write any code: Claude does the work, and you check what it wrote.
 

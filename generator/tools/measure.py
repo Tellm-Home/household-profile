@@ -20,7 +20,20 @@ addEventListener("load",()=>document.fonts.ready.then(()=>setTimeout(()=>{
    out.push({t:n.data.trim().slice(0,48),cls:(el.className&&el.className.baseVal===undefined?el.className:"")||el.tagName,
    col:cs.color,fs:parseFloat(cs.fontSize),fw:+cs.fontWeight,op,x:b.left,y:b.top+sy,w:b.width,h:b.height})}}
  for(const a of document.querySelectorAll(".ap2")){const tops=new Set([...a.children].map(c=>Math.round(c.getBoundingClientRect().top)));if(tops.size>1){const sh=a.closest(".shelf");over.push({t:"Too many apps on the "+sh.querySelector(".t17").textContent+" shelf: they wrap to a second row (a shelf fits 3)",cls:"shelf",y:a.getBoundingClientRect().top+sy,by:0})}}
- document.body.innerHTML="<pre id=OUT>"+JSON.stringify({h:Math.ceil(document.querySelector(".page").getBoundingClientRect().height),items:out,over})+"</pre>";
+ // where the PDF may start a new page: between sections, or between two cards of a section (never inside a card,
+ // never between a heading and its first card)
+ const P=document.querySelector(".page").getBoundingClientRect().top+sy,cuts=[];
+ for(const s of document.querySelectorAll(".page > .sc")){
+  const t=Math.round(s.getBoundingClientRect().top+sy-P);if(t>0)cuts.push([t,"s"]);
+  if(s.matches(".hero,.closing"))continue;   // the opening and closing screens stay whole
+  const st=s.querySelector(":scope > .stack");
+  const rows=[st?[...st.children]:[...s.children].filter(k=>!k.matches(".bgl,.head"))];   // must-haves and no-gos stay on one page
+  for(const row of rows){const kids=row.filter(k=>k.getBoundingClientRect().height>0);
+   for(let i=1;i<kids.length;i++){const a=kids[i-1].getBoundingClientRect(),b=kids[i].getBoundingClientRect();
+    if(b.top>=a.bottom)cuts.push([Math.round((a.bottom+b.top)/2+sy-P),"c"])}}}
+ // every card, so make.py can check that no page break falls inside one
+ const cards=[...document.querySelectorAll(".gl,.rcs,.kt,.fridge,.fa,.head,.door,.shelf")].map(c=>{const r=c.getBoundingClientRect();return [Math.round(r.top+sy-P),Math.round(r.bottom+sy-P)]}).filter(c=>c[1]>c[0]);
+ document.body.innerHTML="<pre id=OUT>"+JSON.stringify({h:Math.ceil(document.querySelector(".page").getBoundingClientRect().height),items:out,over,cuts,cards})+"</pre>";
 },1500)));
 </script>'''
 inj = raw.replace("<head>", f'<head><base href="{base}">', 1).replace("</style>", f".page{{width:{W}px;max-width:none;margin:0}}</style>", 1)  # headless has a minimum window width; pin the phone width
@@ -68,6 +81,8 @@ for it in data["items"]:
     rows.append((it["y"], it["t"], it["cls"], it["fs"], it["fw"], round(cr(txt, bg), 2), round(cr(txt, worst), 2), need, "#%02x%02x%02x" % tuple(bg)))
 show_all = "--all" in sys.argv
 print(f"page height {PH}px, {len(rows)} line boxes")
+print("CUTS " + json.dumps(data.get("cuts", [])))
+print("CARDS " + json.dumps(data.get("cards", [])))
 for o in data.get("over", []):   # text that runs past the edge of its card, chip or tile
     print(f"OVERFLOW {int(o['y']):5d}  {o['by']:+d}px past [{str(o['cls'])[:18]}] {o['t']}")
 for y, t, cls, fs, fw, c, cw, need, bg in rows:

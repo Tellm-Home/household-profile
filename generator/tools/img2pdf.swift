@@ -1,13 +1,16 @@
 import Foundation; import CoreGraphics
-// usage: [PDF_TITLE=...] img2pdf out.pdf pageWidthPx pageHeightPx slice0.jpg slice1.jpg ... (slices stacked top to bottom, 2x)
+// usage: [PDF_TITLE=...] img2pdf out.pdf pageWidthPx page1.jpg page2.jpg ... (one 2x image per PDF page)
+// Phone-sized pages: a single very tall page looked blurry when opened on an iPhone.
 let a = CommandLine.arguments; let k: CGFloat = 0.75
-var box = CGRect(x: 0, y: 0, width: CGFloat(Double(a[2])!) * k, height: CGFloat(Double(a[3])!) * k)
-let ctx = CGContext(URL(fileURLWithPath: a[1]) as CFURL, mediaBox: &box, [kCGPDFContextTitle as String: ProcessInfo.processInfo.environment["PDF_TITLE"] ?? "Household profile", kCGPDFContextCreator as String: "M"] as CFDictionary)!
-ctx.beginPDFPage(nil)
-var top = box.height
-for p in a[4...] {
+let width = CGFloat(Double(a[2])!) * k
+var first = CGRect(x: 0, y: 0, width: width, height: width)
+let ctx = CGContext(URL(fileURLWithPath: a[1]) as CFURL, mediaBox: &first, [kCGPDFContextTitle as String: ProcessInfo.processInfo.environment["PDF_TITLE"] ?? "Household profile", kCGPDFContextCreator as String: "M"] as CFDictionary)!
+for p in a[3...] {
   let img = CGImage(jpegDataProviderSource: CGDataProvider(url: URL(fileURLWithPath: p) as CFURL)!, decode: nil, shouldInterpolate: true, intent: .defaultIntent)!
-  let w = box.width, h = CGFloat(img.height) / CGFloat(img.width) * w
-  ctx.draw(img, in: CGRect(x: 0, y: top - h, width: w, height: h)); top -= h
+  var box = CGRect(x: 0, y: 0, width: width, height: (CGFloat(img.height) / CGFloat(img.width) * width).rounded())
+  let info = [kCGPDFContextMediaBox as String: Data(bytes: &box, count: MemoryLayout<CGRect>.size)] as CFDictionary
+  ctx.beginPDFPage(info)
+  ctx.draw(img, in: box)
+  ctx.endPDFPage()
 }
-ctx.endPDFPage(); ctx.closePDF()
+ctx.closePDF()

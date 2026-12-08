@@ -15,11 +15,12 @@ def words(p):
 rows = "\n".join("| `%s` | %s |" % (k, v) for k, v in icons.ICON_MEANING.items())
 dish_icons = "\n".join("| %s | `%s` |" % (words(p), i) for p, i in icons.DISH_ICON)
 dish_pics = "\n".join("| %s | %s |" % (d, ", ".join(fs)) for d, fs in icons.DISH_PICTURE)
+protein = "\n".join("| %s | `%s` |" % (words(p), i) for p, i in icons.PROTEIN_ICON)
 context = "\n".join("| %s | `%s` |" % (words(p), i) for p, i in icons.MEAL_CONTEXT_ICON)
 never = ", ".join(sorted(icons.DECORATIVE))
 doc = f'''# Pictures and icons
 
-**One rule: a picture or icon must show the thing its line names. If nothing fits, show nothing.** A generic stand-in, like a spice box, a star or a plain "food" icon, tells the household nothing and makes the profile look templated, so the generator never adds one.
+**One rule: a picture or icon must show the thing its line names. Without a picture, an icon for that kind of food; if nothing fits, show nothing.** A generic stand-in, like a spice box, a star or a plain "food" icon, tells the household nothing and makes the profile look templated, so the generator never adds one.
 
 The rules live in [generator/icons.py](../generator/icons.py). The build follows them, and `check.py` refuses icons that break them. This page is generated from that file by `generator/tools/make_icon_doc.py`.
 
@@ -38,7 +39,12 @@ The rules live in [generator/icons.py](../generator/icons.py). The build follows
 |---|---|
 {context}
 
-- **Proteins without a picture yet** show an empty space.
+- **A card or protein whose food has no picture yet** shows an icon for what kind of food it is, never a picture of another food. Proteins use this table, first match wins; if nothing matches, the space stays empty:
+
+| Words in the protein | Icon |
+|---|---|
+{protein}
+
 - **`art` in a household file** is only for choosing between things the card already names. The build flags `art` for something the card doesn't mention.
 
 ## Icons on dish and cuisine chips

@@ -16,15 +16,16 @@ First, quietly get the latest pictures and fixes by running `git pull` in the pr
 
 ## 2. Ask what the notes don't settle
 
-Before drafting anything, read the notes and ask the person the questions that matter most. Send one short numbered message in plain words, naming each person in the house. Always cover these three:
+Before drafting anything, read the notes and ask the person the questions that matter most. Send one short numbered message in plain words, naming each person in the house. Always cover these four:
 
 1. **Allergies and intolerances, for every person.**
    - If the notes mention one, confirm the detail that changes cooking. For example: "Bilal's peanut allergy: is peanut oil also out?"
    - If the notes say nothing about someone, ask. Never assume they have none.
 2. **No-gos.** List the no-gos you found, then ask what else the household never wants cooked, served or bought. That covers ingredients, dishes, brands, apps and cookware.
-3. **Anything else important that the notes don't answer.** For example: health diets (diabetes, low salt, low oil), fasting or religious days, children's food, fixed meal times, guests, and kitchen equipment that's off limits.
+3. **How often they eat each protein**, for any protein the conversation doesn't already settle. For example: "Chicken: most days, or once or twice a week?"
+4. **Anything else important that the notes don't answer.** For example: health diets (diabetes, low salt, low oil), fasting or religious days, children's food, fixed meal times, guests, and kitchen equipment that's off limits.
 
-Add at most two more questions for other real gaps, such as how often a protein is eaten or what goes in a tiffin. Keep it to one message, not a questionnaire, and wait for the answers.
+Add at most two more questions for other real gaps, such as what goes in a tiffin. Keep it to one message, not a questionnaire, and wait for the answers.
 
 Then:
 - Save their notes as `profiles/<slug>/notes.md`. The slug comes from the names, e.g. `asha-bilal`.
@@ -51,7 +52,7 @@ Rules that matter more than anything else:
   - Don't set `art` unless the card names that food. Pictures are picked from the words automatically.
 - House voice: short, calm, sentence case, no exclamation marks, no emoji, and Indian food names as the household says them.
 - Don't set `avatar`, `title`, `greeting` or the standard headings; they're filled in. Set them only if the person asks.
-- **Proteins:** use the `freq` and `label` steps in the guide (4 Every day, 3 Day to day, 2 Often or Once in a while, 1 Occasionally), so every profile reads the same. If the notes don't say how often, leave `freq` and `label` out.
+- **Proteins:** every protein gets a frequency, using the `freq` and `label` steps in the guide (4 Every day, 3 Day to day, 2 Often or Once in a while, 1 Occasionally), so every profile reads the same. Work it out from what was said in the conversation ("eggs every morning" is 4, "fish on Sundays" is 2). If nothing in the conversation says how often, ask in the questions before drafting; never guess.
 - **Spice:** only if the notes say. "Spicy" is 3, "normal" or "medium" is 2, "mild" or "not spicy" is 1. Otherwise leave `spice` out.
 - **Something only one person avoids** goes on their card as an "Avoids" line in `noticed` ("Mushrooms"), not in the house no-gos.
 - **A real allergy** goes in `allergies` ("Peanut allergy"), which becomes the red chip; what to watch for goes in `allergy_detail` ("Peanuts, including oil"), only if the visit said it. "No allergies" shows no chip.
